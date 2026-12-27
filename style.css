@@ -47,7 +47,7 @@ body {
 #seal { padding: 0; border: 0; background: none; cursor: pointer; border-radius: 50%; touch-action: manipulation; }
 #seal .half {
   position: absolute; inset: 0;
-  background: url(assets/seal.png) center / 100% 100% no-repeat;
+  background: url(seal.png) center / 100% 100% no-repeat;
   filter: drop-shadow(0 5px 6px rgba(20, 0, 4, .55));
   transition: transform .35s cubic-bezier(.2, .8, .2, 1);
 }

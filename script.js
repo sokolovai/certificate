@@ -24,7 +24,7 @@
   const images = {};
   for (const n of ['front-h', 'back-h', 'seal']) {
     images[n] = new Image();
-    images[n].src = `assets/${n}.png`;
+    images[n].src = `${n}.png`;
   }
 
   let phase = 'closed'; // closed → opening → done
