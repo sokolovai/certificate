@@ -1,0 +1,154 @@
+:root {
+  --burgundy: #7a1f2b;
+  --cream: #fffff0;
+  --gold: #d9b26f;
+}
+
+* { box-sizing: border-box; margin: 0; }
+html, body { height: 100%; }
+
+body {
+  overflow: hidden;
+  background: #1d060b;
+  color: var(--gold);
+  font-family: "Cormorant Infant", Georgia, serif;
+  -webkit-tap-highlight-color: transparent;
+}
+
+#stage {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  perspective: 1500px;
+  background: radial-gradient(ellipse 75% 70% at 50% 44%, #551420 0%, #360c15 48%, #1d060b 100%);
+}
+
+/* Всё в сцене стоит от центра экрана, размеры задаёт script.js */
+#scene { position: absolute; left: 50%; top: 50%; width: 0; height: 0; opacity: 0; z-index: 0; }
+#scene > * { position: absolute; }
+
+.env, #flap, #env-shadow, #card { will-change: transform; }
+
+#env-shadow {
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(8, 0, 2, .75), rgba(8, 0, 2, 0));
+}
+#env-back   { z-index: 1; }
+#card       { z-index: 3; visibility: hidden; }
+#env-pocket { z-index: 4; pointer-events: none; }
+#flap       { z-index: 5; pointer-events: none; perspective: 1400px; }
+#seal       { z-index: 6; }
+
+#flap-turn { position: absolute; inset: 0; transform-style: preserve-3d; transform-origin: 50% 0; }
+#flap-out, #flap-in { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+#flap-in { transform: rotateX(180deg); }
+
+/* Печать */
+#seal { padding: 0; border: 0; background: none; cursor: pointer; border-radius: 50%; touch-action: manipulation; }
+#seal .half {
+  position: absolute; inset: 0;
+  background: url(assets/seal.png) center / 100% 100% no-repeat;
+  filter: drop-shadow(0 5px 6px rgba(20, 0, 4, .55));
+  transition: transform .35s cubic-bezier(.2, .8, .2, 1);
+}
+#seal .half.left  { clip-path: polygon(-20% -20%, 54% -20%, 54% 8%, 47% 21%, 56% 34%, 45% 48%, 54% 61%, 46% 74%, 53% 88%, 50% 120%, -20% 120%); }
+#seal .half.right { clip-path: polygon(120% -20%, 54% -20%, 54% 8%, 47% 21%, 56% 34%, 45% 48%, 54% 61%, 46% 74%, 53% 88%, 50% 120%, 120% 120%); }
+/* Пока печать цела, её рисует одна половина, чтобы не было видно шва */
+#seal:not(.cracked) .half.left { clip-path: none; }
+#seal:not(.cracked) .half.right { visibility: hidden; }
+#seal:not(.cracked):hover .half { transform: scale(1.05); }
+#seal:not(.cracked):active .half { transform: scale(.95); }
+#seal:focus-visible { outline: 2px solid var(--cream); outline-offset: 4px; }
+
+.ring {
+  position: absolute; inset: 7%;
+  border-radius: 50%;
+  border: 1.5px solid var(--gold);
+  opacity: 0;
+  animation: ring 2.8s cubic-bezier(.2, .6, .3, 1) infinite;
+}
+.ring.late { animation-delay: .5s; }
+#seal.cracked .ring { display: none; }
+@keyframes ring {
+  0% { transform: scale(.9); opacity: 0; }
+  18% { opacity: .75; }
+  70%, 100% { transform: scale(1.7); opacity: 0; }
+}
+
+/* Сертификат */
+#card-shadow {
+  position: absolute; inset: 0;
+  background: rgba(10, 0, 3, .6);
+  filter: blur(26px);
+  transform: translateY(22px) scale(.97);
+}
+#face { position: absolute; inset: 0; overflow: hidden; border-radius: 2px; background: var(--cream); }
+#face img { display: block; width: 100%; height: 100%; user-select: none; -webkit-user-select: none; }
+#card.done { cursor: pointer; }
+#sheen {
+  position: absolute; inset: 0; opacity: 0; pointer-events: none;
+  background: linear-gradient(105deg, transparent 38%, rgba(217, 178, 111, .38) 48%, rgba(255, 246, 220, .7) 50%, rgba(217, 178, 111, .38) 52%, transparent 62%);
+}
+.hot { position: absolute; border-radius: 6px; }
+.hot[hidden] { display: none; }
+.hot:focus-visible { outline: 2px solid var(--burgundy); }
+
+#flip, #dust { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+#flip { visibility: hidden; z-index: 1; }
+#dust { z-index: 2; }
+
+/* Подписи и кнопки */
+#hint {
+  position: absolute; z-index: 3; left: 0; right: 0;
+  text-align: center;
+  font-style: italic;
+  font-size: clamp(22px, 2.4vw, 28px);
+  opacity: 0;
+  pointer-events: none;
+}
+#download {
+  position: absolute; z-index: 3; left: 50%;
+  bottom: max(26px, calc(env(safe-area-inset-bottom) + 16px));
+  transform: translateX(-50%);
+  padding: 11px 30px 13px;
+  border: 1px solid var(--gold);
+  border-radius: 2px;
+  color: var(--gold);
+  font-size: 21px;
+  line-height: 1.2;
+  white-space: nowrap;
+  text-decoration: none;
+  opacity: 0;
+  visibility: hidden;
+  transition: background-color .25s, color .25s;
+}
+/* На телефоне сертификат мелкий, поэтому контакты повторяются под ним */
+#contacts {
+  position: absolute; z-index: 3; left: 0; right: 0;
+  display: flex; flex-direction: column; align-items: center;
+  opacity: 0; visibility: hidden;
+}
+#contacts a { padding: 9px 16px; color: #f3dfb8; font-size: 22px; line-height: 1.2; text-decoration: none; font-variant-numeric: lining-nums; }
+#contacts a:focus-visible { outline: 2px solid var(--gold); }
+#download:focus-visible { outline: 2px solid var(--cream); outline-offset: 3px; }
+@media (hover: hover) { #download:hover { background: var(--gold); color: #3a0d16; } }
+
+#sound {
+  position: absolute; z-index: 5;
+  top: max(12px, env(safe-area-inset-top)); right: 12px;
+  width: 44px; height: 44px; padding: 11px;
+  border: 0; background: none; color: var(--gold);
+  opacity: .75; cursor: pointer;
+}
+#sound:hover { opacity: 1; }
+#sound:focus-visible { outline: 2px solid var(--gold); }
+#sound svg { display: block; }
+#sound[aria-pressed="true"] .off, #sound[aria-pressed="false"] .on { display: none; }
+
+.nojs { position: absolute; inset: 0; display: grid; place-content: center; color: var(--gold); font-size: 26px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .ring { animation: none; opacity: .5; transform: scale(1.12); }
+  .ring.late { display: none; }
+  #seal .half { transition: none; }
+}
